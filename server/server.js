@@ -32,14 +32,8 @@ app.use(helmet({
 }));
 app.use(compression());
 app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
-      callback(null, true);
-      return;
-    }
-    callback(new Error('Origem não permitida pelo CORS.'));
-  },
-  methods: ['GET', 'POST'],
+  origin: true,
+  methods: ['GET', 'POST', 'OPTIONS'],
   allowedHeaders: ['Content-Type']
 }));
 app.use(express.json({ limit: '2mb' }));

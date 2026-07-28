@@ -165,9 +165,9 @@
                         presentationQuestion: currentQuestion
                     })
                 });
-                const data = await response.json();
+                const data = await AHPUtils.parseJSONResponse(response);
                 if (!response.ok || !data.success) {
-                    throw new Error(data.error || 'Falha ao conversar com o backend.');
+                    throw new Error(data.error || `Falha ao conversar com o backend. Status ${response.status}.`);
                 }
                 feedback = data.response;
                 

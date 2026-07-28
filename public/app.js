@@ -241,7 +241,7 @@
 
         try {
             const response = await fetch('/api/health');
-            const data = await response.json();
+            const data = await AHPUtils.parseJSONResponse(response);
             if (data.status === 'ok' && data.ai === 'openai' && data.configured) {
                 if (statusEl) {
                     statusEl.textContent = 'IA online e pronta.';
@@ -1155,9 +1155,9 @@ Por favor, explique estes resultados de forma didática e acadêmica para o usu�
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ message: 'Explique este resultado de forma clara e didática.', history: AHPChat.state.history, calculatorReport: prompt, mode: 'chat' })
                     });
-                    const data = await response.json();
+                    const data = await AHPUtils.parseJSONResponse(response);
                     if (!response.ok || !data.success) {
-                        throw new Error(data.error || 'Falha ao gerar a explicação via backend.');
+                        throw new Error(data.error || `Falha ao gerar a explicação via backend. Status ${response.status}.`);
                     }
                     explanation = data.response;
                 } else {

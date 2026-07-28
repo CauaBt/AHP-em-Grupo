@@ -110,6 +110,24 @@
         }
     }
 
+    // Interpreta uma resposta JSON, com fallback amigável para HTML ou texto inválido.
+    async function parseJSONResponse(response) {
+        const contentType = response.headers.get('content-type') || '';
+        const text = await response.text();
+        if (!contentType.includes('application/json')) {
+            const preview = text.trim().slice(0, 200);
+            const hint = preview.startsWith('<') ? ' (provavelmente HTML)' : '';
+            throw new Error(`Resposta inválida do servidor: esperado JSON, mas recebeu outro conteúdo${hint}. Status ${response.status}. Corpo: ${preview}`);
+        }
+
+        try {
+            return JSON.parse(text);
+        } catch (err) {
+            const preview = text.trim().slice(0, 200);
+            throw new Error(`Falha ao parsear JSON do servidor. Status ${response.status}. Corpo: ${preview}`);
+        }
+    }
+
     // Baixa arquivo no navegador
     function downloadFile(content, filename, contentType) {
         const a = document.createElement("a");
