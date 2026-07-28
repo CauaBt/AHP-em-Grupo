@@ -1,6 +1,6 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
-const { generateResponse } = require('../services/gemini-service');
+const { generateResponse } = require('../services/ai-service');
 const systemPrompt = require('../prompts/system-prompt');
 
 const router = express.Router();
@@ -13,7 +13,7 @@ const chatLimiter = rateLimit({
 });
 
 function validateBody(req, res, next) {
-  const { message, history, calculatorReport, mode, presentationQuestion } = req.body || {};
+  const { message, history, calculatorReport, report, mode, presentationQuestion } = req.body || {};
   if (typeof message !== 'string' || !message.trim()) {
     return res.status(400).json({ success: false, error: 'Mensagem inválida.' });
   }
@@ -21,6 +21,9 @@ function validateBody(req, res, next) {
     return res.status(400).json({ success: false, error: 'Histórico inválido.' });
   }
   if (calculatorReport !== undefined && typeof calculatorReport !== 'string') {
+    return res.status(400).json({ success: false, error: 'Relatório inválido.' });
+  }
+  if (report !== undefined && typeof report !== 'string') {
     return res.status(400).json({ success: false, error: 'Relatório inválido.' });
   }
   if (mode !== undefined && typeof mode !== 'string') {
@@ -34,12 +37,22 @@ function validateBody(req, res, next) {
 
 router.post('/', chatLimiter, validateBody, async (req, res) => {
   try {
-    const { message, history = [], calculatorReport = '', mode = 'chat', presentationQuestion = '' } = req.body;
-    const response = await generateResponse({ message, history, calculatorReport, systemPrompt, mode, presentationQuestion });
-    res.json({ success: true, response });
+    const { message, history = [], calculatorReport = '', report = '', mode = 'chat', presentationQuestion = '' } = req.body;
+    const responseBody = await generateResponse({
+      message,
+      history,
+      calculatorReport: calculatorReport || report,
+      systemPrompt,
+      mode,
+      presentationQuestion
+    });
+    res.json({ success: true, response: responseBody });
   } catch (error) {
     console.error('Erro no endpoint /api/chat:', error.message);
-    res.status(500).json({ success: false, error: 'Não foi possível processar a solicitação no momento.' });
+    const safeMessage = /invalid api key|chave.*inválida|não configurada|timeout|tempo de requisição/i.test(error.message)
+      ? error.message
+      : 'Não foi possível processar a solicitação no momento.';
+    res.status(500).json({ success: false, error: safeMessage });
   }
 });
 

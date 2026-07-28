@@ -1,12 +1,12 @@
 # Plataforma Educacional & Chatbot de AHP em Grupo
 
-Esta aplicação foi reestruturada para produção com uma arquitetura cliente-servidor pronta para publicar no Render. O front-end lida apenas com a interface e o back-end cuida da comunicação oficial com o Google Gemini.
+Esta aplicação foi reestruturada para produção com uma arquitetura cliente-servidor pronta para publicar no Render. O front-end lida apenas com a interface e o back-end cuida da comunicação oficial com a OpenAI API.
 
 ## Arquitetura nova
 
 - Front-end: HTML, CSS e JavaScript estáticos para interface, chat, calculadora e histórico local.
 - Back-end: Node.js + Express com endpoint REST para o chatbot.
-- Segredo do Gemini: armazenado apenas em variável de ambiente do Render.
+- Segredo da OpenAI API: armazenado apenas em variável de ambiente do Render.
 
 ## Como executar localmente
 
@@ -16,13 +16,13 @@ Esta aplicação foi reestruturada para produção com uma arquitetura cliente-s
    ```
 2. Defina a variável de ambiente:
    ```bash
-   set GEMINI_API_KEY=sua_chave_aqui
+   set OPENAI_API_KEY=sua_chave_aqui
    ```
 3. Inicie o servidor:
    ```bash
    npm start
    ```
-4. Acesse http://localhost:3000
+4. Acesse http://localhost:3002
 
 ## Deploy no Render
 
@@ -33,17 +33,18 @@ Esta aplicação foi reestruturada para produção com uma arquitetura cliente-s
    npm start
    ```
 4. Configure a variável de ambiente:
-   - Nome: GEMINI_API_KEY
-   - Valor: sua chave do Google Gemini
+   - Nome: OPENAI_API_KEY
+   - Valor: sua chave da OpenAI API (Bearer API key)
 5. O endpoint de health check estará disponível em /api/health.
 
 ## Prompt de sistema
 
 O prompt de sistema está isolado em [server/prompts/system-prompt.js](server/prompts/system-prompt.js). Para atualizar a personalidade ou regras do assistente, edite esse arquivo.
 
-## Trocar o modelo Gemini
+## Modelo OpenAI usado
 
-O modelo usado está definido em [server/server.js](server/server.js) via a variável GEMINI_MODEL. Altere o valor padrão ou defina outra opção em Render.
+O modelo usado está definido em [server/services/ai-service.js](server/services/ai-service.js) via a constante `OPENAI_MODEL`.
+Por padrão, está configurado para `gpt-4o-mini`. Altere o valor em `server/services/ai-service.js` ou defina `OPENAI_MODEL` no ambiente se desejar outro modelo disponível.
 
 ---
 
@@ -51,7 +52,7 @@ O modelo usado está definido em [server/server.js](server/server.js) via a vari
 
 1. **Chatbot Educacional Inteligente**:
    - **Modo Offline**: Mecanismo de busca baseado em relevância semântica integrada, gerando explicações personalizadas.
-   - **Modo Gemini AI**: Integração nativa com a API oficial do Gemini via backend seguro, sem expor a chave no navegador.
+   - **Modo IA**: Integração nativa com a OpenAI API via backend seguro, sem expor a chave no navegador.
 2. **Estudo Interativo**:
    - **Modo Quiz**: 10 perguntas aleatórias com respostas imediatas, feedbacks e explicações detalhadas das respostas.
    - **Modo Flashcards**: Cartões virtuais interativos de memorização rápida (com efeito de virada 3D).
@@ -82,7 +83,7 @@ A modularização e responsabilidades dos arquivos estão descritas a seguir:
 * **[markdown.js](file:///c:/Users/cauab/Downloads/AHP%20em%20Grupo/markdown.js)**: Um compilador leve e seguro de Markdown em HTML. Trata negritos, cabeçalhos, listas não ordenadas e tabelas de decisão.
 * **[knowledge-base.js](file:///c:/Users/cauab/Downloads/AHP%20em%20Grupo/knowledge-base.js)**: Base de conhecimento estruturada em JavaScript contendo todos os dados sobre os tópicos conceituais, banco de questões do quiz, flashcards, perguntas de banca e templates de casos simulados.
 * **[ahp-calculator.js](file:///c:/Users/cauab/Downloads/AHP%20em%20Grupo/ahp-calculator.js)**: O motor matemático. Executa cálculo da média geométrica das matrizes par a par, normalização para obter prioridades locais, autovetores aproximados, $\lambda_{max}$, índices CI e CR, e agregações grupais (AIJ e AIP). Não possui acoplamento com a interface do usuário.
-* **[chat.js](file:///c:/Users/cauab/Downloads/AHP%20em%20Grupo/chat.js)**: Gerencia o fluxo conversacional de aprendizado (busca offline por relevância de tópicos, interconexão com o Gemini via `fetch`, quiz, apresentações e casos).
+* **[chat.js](file:///c:/Users/cauab/Downloads/AHP%20em%20Grupo/chat.js)**: Gerencia o fluxo conversacional de aprendizado (busca offline por relevância de tópicos, integração com backend de IA via `fetch`, quiz, apresentações e casos).
 * **[app.js](file:///c:/Users/cauab/Downloads/AHP%20em%20Grupo/app.js)**: O script orquestrador. Captura os eventos de click/digitação, monta as tabelas dinâmicas das matrizes, renderiza os gráficos Chart.js e atualiza as abas e painéis.
 
 ---
@@ -117,27 +118,8 @@ Como isso se aplica em decisões coletivas.`,
 ```
 A plataforma irá processar e integrar o novo tópico automaticamente na busca semântica offline e criará um botão de atalho correspondente na barra lateral esquerda.
 
-### 2. Integrando outra Inteligência Artificial (ex: OpenAI GPT ou Claude)
-A chamada de inteligência artificial ocorre de forma assíncrona dentro da função `callGeminiAPI` no arquivo `chat.js`. Para integrar a API da OpenAI (GPT-4), por exemplo, você pode reescrever ou duplicar essa chamada seguindo o formato:
-
-```javascript
-async function callOpenAI(userMessage, apiKey) {
-    const url = 'https://api.openai.com/v1/chat/completions';
-    const requestBody = {
-        model: 'gpt-4o-mini',
-        messages: [
-            { role: 'system', content: SYSTEM_PROMPT },
-            { role: 'user', content: userMessage }
-        ]
-    };
-    
-    const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify(requestBody)
+### 2. Integrando outra Inteligência Artificial
+A chamada de inteligência artificial ocorre inteiramente no backend, por meio do endpoint `/api/chat`. O frontend envia apenas `message`, `history` e `calculatorReport` ao servidor, e a chave `OPENAI_API_KEY` permanece segura no backend.
     });
     
     const data = await response.json();

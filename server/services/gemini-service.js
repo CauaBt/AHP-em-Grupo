@@ -1,57 +1,99 @@
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+// Adaptado para usar a API da OpenAI (Chat Completions)
+const fs = require('fs');
+const path = require('path');
+
+function loadEnvFile() {
+  const envPath = path.join(__dirname, '..', '..', '.env');
+  if (!fs.existsSync(envPath)) return {};
+
+  const content = fs.readFileSync(envPath, 'utf8');
+  const values = {};
+  for (const line of content.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const separatorIndex = trimmed.indexOf('=');
+    if (separatorIndex === -1) continue;
+    const key = trimmed.slice(0, separatorIndex).trim();
+    const value = trimmed.slice(separatorIndex + 1).trim();
+    values[key] = value;
+  }
+  return values;
+}
+
+const envFileValues = loadEnvFile();
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY || envFileValues.OPENAI_API_KEY || '';
+const OPENAI_MODEL = process.env.OPENAI_MODEL || envFileValues.OPENAI_MODEL || 'gpt-5.4-mini';
 
 function sanitizeText(value) {
   if (typeof value !== 'string') return '';
   return value.replace(/\s+/g, ' ').trim().slice(0, 4000);
 }
 
-function buildPrompt(systemPrompt, message, history = [], calculatorReport = '', mode = 'chat', presentationQuestion = '') {
-  const recentHistory = Array.isArray(history) ? history.slice(-8) : [];
-  const historyText = recentHistory.map(item => `${item.role === 'user' ? 'Usuário' : 'Assistente'}: ${sanitizeText(item.content || item.text || '')}`).join('\n');
-  const reportText = calculatorReport ? `\n\nRelatório da calculadora:\n${sanitizeText(calculatorReport)}` : '';
-  const modeInstruction = mode === 'presentation' && presentationQuestion
-    ? `\n\nModo de avaliação de banca acadêmica:\nVocê está auxiliando um estudante em treinamento de apresentação sobre AHP em Grupo.\nPergunta do professor: ${sanitizeText(presentationQuestion)}\nResposta do estudante: ${sanitizeText(message)}\nAvalie com rigor acadêmico, diga se a resposta é correta, incompleta ou fraca, explique o conceito adequado e ofereça uma próxima pergunta desafiadora.`
-    : '';
+function buildMessages(systemPrompt, message, history = [], calculatorReport = '', mode = 'chat', presentationQuestion = '') {
+  const messages = [];
 
-  return [
-    systemPrompt,
-    '',
-    historyText ? `Histórico recente:\n${historyText}` : '',
-    `Pergunta do usuário:\n${sanitizeText(message)}`,
-    reportText,
-    modeInstruction
-  ].filter(Boolean).join('\n\n');
+  if (systemPrompt) {
+    messages.push({ role: 'system', content: sanitizeText(systemPrompt) });
+  }
+
+  const recentHistory = Array.isArray(history) ? history.slice(-8) : [];
+  recentHistory.forEach(item => {
+    const role = item.role === 'user' ? 'user' : 'assistant';
+    const content = sanitizeText(item.content || item.text || '');
+    if (content) messages.push({ role, content });
+  });
+
+  let userContent = sanitizeText(message);
+  if (calculatorReport) {
+    userContent += `\n\nRelatório da calculadora:\n${sanitizeText(calculatorReport)}`;
+  }
+
+  if (mode === 'presentation' && presentationQuestion) {
+    userContent = `Pergunta de avaliação: ${sanitizeText(presentationQuestion)}\nResposta do estudante: ${userContent}`;
+  }
+
+  messages.push({ role: 'user', content: userContent });
+
+  return messages;
 }
 
 async function generateResponse({ message, history, calculatorReport, systemPrompt, mode = 'chat', presentationQuestion = '' }) {
-  if (!GEMINI_API_KEY) {
-    throw new Error('GEMINI_API_KEY não configurada.');
+  if (!OPENAI_API_KEY) {
+    throw new Error('OPENAI_API_KEY não configurada.');
   }
 
-  const prompt = buildPrompt(systemPrompt, message, history, calculatorReport, mode, presentationQuestion);
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
+  const messages = buildMessages(systemPrompt, message, history, calculatorReport, mode, presentationQuestion);
+
+  const payload = {
+    model: OPENAI_MODEL,
+    messages,
+    temperature: 0.3,
+    max_tokens: 1500
+  };
+
+  const response = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.3,
-        maxOutputTokens: 2048,
-        responseMimeType: 'text/plain'
-      }
-    })
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${OPENAI_API_KEY}`
+    },
+    body: JSON.stringify(payload)
   });
 
   if (!response.ok) {
     const errorBody = await response.json().catch(() => ({}));
-    throw new Error(errorBody.error?.message || 'Falha ao comunicar com o Gemini.');
+    const message = errorBody.error?.message || 'Falha ao comunicar com a OpenAI.';
+    const normalized = message.toLowerCase();
+    if (normalized.includes('quota') || normalized.includes('billing') || normalized.includes('rate limit')) {
+      throw new Error('A OpenAI recusou a solicitação por falta de quota ou crédito. Verifique a conta e o limite do plano.');
+    }
+    throw new Error(message);
   }
 
   const data = await response.json();
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  const text = data.choices?.[0]?.message?.content;
   if (!text || !text.trim()) {
-    throw new Error('Resposta vazia recebida do Gemini.');
+    throw new Error('Resposta vazia recebida da OpenAI.');
   }
 
   return text;
@@ -59,6 +101,6 @@ async function generateResponse({ message, history, calculatorReport, systemProm
 
 module.exports = {
   generateResponse,
-  buildPrompt,
+  buildMessages,
   sanitizeText
 };

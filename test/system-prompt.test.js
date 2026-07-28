@@ -9,6 +9,8 @@ test('o frontend não deve depender de um prompt de sistema embutido', () => {
 
   assert.doesNotMatch(source, /window\.AHPSystemPrompt/, 'O frontend não deve depender de window.AHPSystemPrompt.');
   assert.doesNotMatch(source, /SYSTEM_PROMPT\s*=\s*window/, 'O prompt do sistema não deve ser definido no frontend.');
+  assert.doesNotMatch(source, /GROQ_API_KEY/, 'A chave de API não deve estar presente no frontend.');
+  assert.doesNotMatch(source, /openai\.com\/v1\/chat\/completions/, 'O frontend não deve conter a URL da API de IA.');
 });
 
 test('o backend deve manter um único prompt de sistema em servidor', () => {

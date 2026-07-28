@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHP em Grupo - Plataforma Educacional & Chatbot</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        
+        <!-- COLUNA ESQUERDA: SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i data-lucide="brain-circuit" class="logo-icon"></i>
+                    <span>AHP Grupo</span>
+                </div>
+                <button class="icon-btn close-sidebar-btn" id="mobile-sidebar-close" aria-label="Fechar Menu">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-scroll">
+                <!-- MODOS DE USO -->
+                <nav class="nav-section">
+                    <h3>Modos de Aprendizado</h3>
+                    <ul class="nav-links">
+                        <li>
+                            <button class="nav-link active" data-mode="learn">
+                                <i data-lucide="book-open"></i>
+                                <span>Aprender & Chat</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="nav-link" data-mode="quiz">
+                                <i data-lucide="help-circle"></i>
+                                <span>Quiz Interativo</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="nav-link" data-mode="flashcards">
+                                <i data-lucide="layers"></i>
+                                <span>Flashcards</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="nav-link" data-mode="presentation">
+                                <i data-lucide="graduation-cap"></i>
+                                <span>Treinar Apresentação</span>
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- Configuração de IA: sempre ativa no backend -->
+                <section class="sidebar-section">
+                    <h3>IA</h3>
+                    <div class="config-hint">A IA está sempre ativa no backend. Nenhuma chave é necessária no navegador.</div>
+                </section>
+
+                <!-- EXEMPLOS PRONTOS -->
+                <section class="sidebar-section">
+                    <h3>Exemplos Prontos</h3>
+                    <div class="example-list" id="example-cases-list">
+                        <!-- Gerado dinamicamente -->
+                    </div>
+                </section>
+
+                <!-- BUSCA RÁPIDA -->
+                <section class="sidebar-section">
+                    <h3>Busca Rápida</h3>
+                    <div class="search-input-wrapper">
+                        <i data-lucide="search" class="input-icon"></i>
+                        <input type="text" id="knowledge-search-input" placeholder="Buscar tópicos, flashcards, FAQ...">
+                    </div>
+                    <div class="search-results" id="knowledge-search-results">
+                        <span class="config-hint">Busque por AHP, AIJ, CR, flashcards ou perguntas frequentes.</span>
+                    </div>
+                </section>
+
+                <!-- TÓPICOS RÁPIDOS & FAQ -->
+                <section class="sidebar-section">
+                    <h3>Tópicos Rápidos</h3>
+                    <div class="quick-topics" id="quick-topics-list">
+                        <!-- Gerado dinamicamente -->
+                    </div>
+                </section>
+                
+                <!-- HISTÓRICO DE CONVERSAS -->
+                <section class="sidebar-section history-section">
+                    <div class="section-header-row">
+                        <h3>Histórico</h3>
+                        <button class="text-btn clear-history-btn" id="clear-chat-history">Limpar</button>
+                    </div>
+                    <div class="history-list" id="chat-history-list">
+                        <!-- Gerado dinamicamente -->
+                    </div>
+                </section>
+            </div>
+            
+            <div class="sidebar-footer">
+                <span class="version-tag">AHP v1.0.0</span>
+            </div>
+        </aside>
+
+        <!-- COLUNA CENTRAL: CHAT PRINCIPAL -->
+        <main class="main-chat">
+            <header class="chat-header">
+                <button class="icon-btn menu-toggle-btn" id="mobile-menu-toggle" aria-label="Abrir Menu">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="chat-title-container">
+                    <h2 id="chat-mode-title">Aprender & Chat</h2>
+                    <span id="ai-status-badge" class="badge badge-offline">Offline</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn secondary-btn" id="btn-new-conversation" title="Iniciar uma nova conversa">
+                        <i data-lucide="refresh-cw"></i>
+                        <span>Nova Conversa</span>
+                    </button>
+                    <button class="btn secondary-btn" id="btn-cancel-response" title="Cancelar resposta em andamento">
+                        <i data-lucide="square"></i>
+                        <span>Cancelar IA</span>
+                    </button>
+                    <button class="btn secondary-btn" id="btn-generate-example">
+                        <i data-lucide="sparkles"></i>
+                        <span>Gerar Exemplo</span>
+                    </button>
+                    <!-- Calculadora removida: chat é funcionalidade principal -->
+                </div>
+            </header>
+
+            <div class="chat-container">
+                <!-- CONVERSATION MESSAGES -->
+                <div class="chat-messages" id="chat-messages-container">
+                    <!-- Mensagem Inicial do Assistente -->
+                </div>
+                
+                <!-- TYPING INDICATOR -->
+                <div class="typing-indicator-container hidden" id="typing-indicator">
+                    <div class="typing-bubble">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span class="typing-text">AHP Bot está formulando resposta...</span>
+                </div>
+
+                <!-- SUGGESTIONS & PROMPTS -->
+                <div class="suggestions-container" id="chat-suggestions-container">
+                    <!-- Gerado dinamicamente com base no modo ativo -->
+                </div>
+
+                <!-- CHAT INPUT AREA -->
+                <div class="chat-input-area">
+                    <form id="chat-form" class="chat-form">
+                        <textarea id="chat-input" placeholder="Pergunte sobre AHP em Grupo, AIJ vs AIP, Consistência..." rows="1"></textarea>
+                        <button type="submit" class="send-btn" id="btn-send-message" aria-label="Enviar Mensagem">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- Calculadora removida do layout: chat é a funcionalidade principal -->
+
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- DIALOG BOX / MODAL DE CONFIRMAÇÃO -->
+    <div class="dialog-overlay hidden" id="dialog-overlay">
+        <div class="dialog-box">
+            <h4 id="dialog-title">Confirmar Ação</h4>
+            <p id="dialog-message">Deseja realmente prosseguir?</p>
+            <div class="dialog-actions">
+                <button type="button" class="btn secondary-btn" id="btn-dialog-cancel">Cancelar</button>
+                <button type="button" class="btn danger-btn" id="btn-dialog-confirm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOAD THE SCRIPTS IN SECUENTIAL ORDER -->
+    <script src="theme.js"></script>
+    <script src="storage.js"></script>
+    <script src="utils.js"></script>
+    <script src="markdown.js"></script>
+    <script src="knowledge-base.js"></script>
+    <script src="references.js"></script>
+    <script src="system-prompt.js"></script>
+    <script src="chat.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

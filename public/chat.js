@@ -1,7 +1,7 @@
 /**
  * chat.js
  * Gerencia a lógica do chatbot: Modo Offline (busca por relevância),
- * Integração com Gemini API, Modo Quiz, Treinamento de Apresentação e Gerador de Casos.
+ * Integração com backend de IA via API, Modo Quiz, Treinamento de Apresentação e Gerador de Casos.
  */
 (function() {
     // O frontend apenas encaminha mensagens ao backend; o servidor mantém o contexto da IA.
@@ -259,40 +259,6 @@
         }
     }
 
-    function generateExampleCase(template = null) {
-        const templates = AHPKnowledgeBase.caseTemplates;
-        const selectedTemplate = template || templates[Math.floor(Math.random() * templates.length)];
-        
-        let text = `### 🌟 CASO DE EXEMPLO CARREGADO!\n\n`;
-        text += `**Título:** ${selectedTemplate.title}\n`;
-        text += `**Cenário:** ${selectedTemplate.scenario}\n\n`;
-        text += `**Critérios de Avaliação:**\n`;
-        selectedTemplate.criteria.forEach((c, i) => text += `${i+1}. ${c}\n`);
-        text += `\n**Alternativas Disponíveis:**\n`;
-        selectedTemplate.alternatives.forEach((a, i) => text += `${i+1}. ${a}\n`);
-        text += `\n**Decidores Participantes:**\n`;
-        selectedTemplate.participants.forEach(p => text += `* **${p.name}** (Peso relativo: ${p.weight})\n`);
-        
-        text += `\n*A estrutura deste caso foi carregada automaticamente na **Calculadora AHP** à direita. Abra a aba 'Julgamentos' para começar a inserir as comparações e calcular os resultados!*`;
-        
-        const judgments = AHPKnowledgeBase.buildExampleJudgments(
-            selectedTemplate.participants,
-            selectedTemplate.criteria,
-            selectedTemplate.alternatives
-        );
-
-        return {
-            text: text,
-            setup: {
-                criteria: [...selectedTemplate.criteria],
-                alternatives: [...selectedTemplate.alternatives],
-                participants: JSON.parse(JSON.stringify(selectedTemplate.participants)),
-                aggregationMethod: 'AIJ'
-            },
-            judgments
-        };
-    }
-
     // Exportar módulo de chat
     window.AHPChat = {
         state,
@@ -302,7 +268,6 @@
         handleQuizAnswer,
         getQuizOptions,
         startPresentationTraining,
-        handlePresentationAnswer,
-        generateExampleCase
+        handlePresentationAnswer
     };
 })();

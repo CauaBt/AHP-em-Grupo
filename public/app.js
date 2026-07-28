@@ -27,16 +27,12 @@
         // Carregar configurações e dados do LocalStorage
         loadSettingsFromStorage();
         loadHistoryFromStorage();
-        loadCalculatorStateFromStorage();
-
         // Registrar Event Listeners
         registerUIEventListeners();
-        registerCalculatorEventListeners();
         registerChatEventListeners();
 
         // Inicializar elementos da Sidebar
         renderQuickTopics();
-        renderExampleCases();
         registerKnowledgeSearch();
         
         // Exibir mensagem de boas-vindas inicial no chat se o histórico estiver vazio
@@ -53,11 +49,7 @@
     // --- CARREGAMENTO DE PERSISTÊNCIA ---
 
     function loadSettingsFromStorage() {
-        const geminiActive = AHPStorage.getIAActive();
-        const geminiConfigPanel = document.getElementById('gemini-config-panel');
-        
-        document.getElementById('gemini-toggle').checked = geminiActive;
-        geminiConfigPanel.classList.toggle('hidden', !geminiActive);
+        // Legacy storage keys kept for compatibility; UI toggles removed.
         updateAIServiceStatus();
     }
 
@@ -66,52 +58,40 @@
         renderChatHistoryList();
     }
 
+    // Calculator persistence removed from frontend; keep stubs to avoid runtime errors
     function loadCalculatorStateFromStorage() {
-        const saved = AHPStorage.getCalculatorState();
-        if (saved) {
-            calcSetup = saved.setup || calcSetup;
-            calcJudgments = saved.judgments || calcJudgments;
-            calculationResults = saved.results || null;
-            
-            // Sincronizar UI do setup
-            renderCriteriaTags();
-            renderAlternativesTags();
-            renderParticipantsList();
-            
-            // Selecionar rádio do método
-            const radio = document.querySelector(`input[name="aggregation-method"][value="${calcSetup.aggregationMethod}"]`);
-            if (radio) radio.checked = true;
-
-            // Se existiam resultados, renderiza
-            if (calculationResults) {
-                renderResultsTab();
-            }
-        }
+        // no-op: calculator state is no longer loaded in the frontend
+        return null;
     }
 
     function saveCalculatorStateToStorage() {
-        AHPStorage.saveCalculatorState({
-            setup: calcSetup,
-            judgments: calcJudgments,
-            results: calculationResults
-        });
+        // no-op: calculator state is no longer persisted from frontend
+        return;
+    }
+
+    // Helper: IA sempre ativa no backend. Retorna true quando toggle não existe.
+    function isAIEnabled() {
+        const el = document.getElementById('gemini-toggle');
+        return el ? el.checked : true;
     }
 
     // --- EVENT LISTENERS DA INTERFACE GERAL (UX) ---
 
     function registerUIEventListeners() {
-        // Toggle da Calculadora
+        // Calculator UI removed from layout; guard DOM access where applicable.
         const calcPanel = document.getElementById('calculator-panel');
         const btnToggleCalc = document.getElementById('btn-toggle-calculator');
         const btnCloseCalc = document.getElementById('btn-close-calculator');
-
-        const toggleCalc = () => {
-            calcPanel.classList.toggle('collapsed');
-            AHPUtils.updateIcons();
-        };
-
-        btnToggleCalc.addEventListener('click', toggleCalc);
-        btnCloseCalc.addEventListener('click', () => calcPanel.classList.add('collapsed'));
+        if (btnToggleCalc && calcPanel) {
+            const toggleCalc = () => {
+                calcPanel.classList.toggle('collapsed');
+                AHPUtils.updateIcons();
+            };
+            btnToggleCalc.addEventListener('click', toggleCalc);
+        }
+        if (btnCloseCalc && calcPanel) {
+            btnCloseCalc.addEventListener('click', () => calcPanel.classList.add('collapsed'));
+        }
 
         // Toggle do Menu Mobile (Sidebar escura)
         const sidebar = document.getElementById('sidebar');
@@ -121,37 +101,7 @@
         btnMenuMobile.addEventListener('click', () => sidebar.classList.remove('collapsed'));
         btnCloseSidebarMobile.addEventListener('click', () => sidebar.classList.add('collapsed'));
 
-        // Toggle do Gemini AI Config Panel
-        const geminiToggle = document.getElementById('gemini-toggle');
-        const geminiConfigPanel = document.getElementById('gemini-config-panel');
-
-        geminiToggle.addEventListener('change', (e) => {
-            const active = e.target.checked;
-            AHPStorage.saveIAActive(active);
-            geminiConfigPanel.classList.toggle('hidden', !active);
-            updateAIServiceStatus();
-            AHPUtils.showToast(`Modo IA ${active ? 'ativado' : 'desativado'}.`, 'info');
-        });
-
-        const saveKeyButton = document.getElementById('btn-save-gemini-key');
-        if (saveKeyButton) {
-            saveKeyButton.addEventListener('click', () => {
-                AHPUtils.showToast('A chave agora fica apenas no servidor. Nenhuma chave é necessária no navegador.', 'info');
-            });
-        }
-
-        const testGeminiButton = document.getElementById('btn-test-gemini');
-        if (testGeminiButton) {
-            testGeminiButton.addEventListener('click', async () => {
-                await updateAIServiceStatus();
-                const statusEl = document.getElementById('gemini-connection-status');
-                if (statusEl && statusEl.textContent.includes('pronta')) {
-                    AHPUtils.showToast('Backend do Gemini está online.', 'success');
-                } else {
-                    AHPUtils.showToast('Não foi possível validar o backend no momento.', 'error');
-                }
-            });
-        }
+        // AI config panel removed from UI; do not bind legacy controls.
 
         // Limpar histórico de conversas
         document.getElementById('clear-chat-history').addEventListener('click', () => {
@@ -210,29 +160,6 @@
             AHPChat.cancelActiveGeneration();
             hideTypingIndicator();
             AHPUtils.showToast('Resposta cancelada.', 'info');
-        });
-
-        // Gerador de Exemplos
-        document.getElementById('btn-generate-example').addEventListener('click', () => {
-            AHPUtils.showConfirmDialog(
-                'Gerar Caso Exemplo',
-                'Isso substituirá o projeto e as matrizes ativas na calculadora. Deseja prosseguir?',
-                () => {
-                    const result = AHPChat.generateExampleCase();
-                    
-                    // Atualiza a calculadora
-                    loadCaseIntoCalculator(result.setup);
-                    
-                    // Injeta a mensagem no chat
-                    appendMessage('bot', result.text);
-                    
-                    // Abre a calculadora automaticamente se estiver fechada
-                    calcPanel.classList.remove('collapsed');
-                    switchCalculatorTab('calc-judgments');
-                    
-                    AHPUtils.showToast('Caso carregado na calculadora!', 'success');
-                }
-            );
         });
     }
 
@@ -293,7 +220,7 @@
     async function updateAIServiceStatus() {
         const badge = document.getElementById('ai-status-badge');
         const statusEl = document.getElementById('gemini-connection-status');
-        const isToggleActive = document.getElementById('gemini-toggle').checked;
+        const isToggleActive = isAIEnabled();
 
         if (!isToggleActive) {
             badge.className = 'badge badge-offline';
@@ -315,7 +242,7 @@
         try {
             const response = await fetch('/api/health');
             const data = await response.json();
-            if (data.status === 'ok' && data.gemini === 'connected') {
+            if (data.status === 'ok' && data.ai === 'openai' && data.configured) {
                 if (statusEl) {
                     statusEl.textContent = 'IA online e pronta.';
                     statusEl.className = 'connection-status connected';
@@ -355,29 +282,7 @@
         });
     }
 
-    function renderExampleCases() {
-        const list = document.getElementById('example-cases-list');
-        list.innerHTML = '';
 
-        AHPKnowledgeBase.caseTemplates.forEach((template, idx) => {
-            const btn = document.createElement('button');
-            btn.className = 'quick-topic-btn';
-            btn.textContent = template.title;
-            btn.addEventListener('click', () => {
-                const result = AHPChat.generateExampleCase(template);
-                loadCaseIntoCalculator(result.setup);
-                if (result.judgments) {
-                    calcJudgments = result.judgments;
-                    saveCalculatorStateToStorage();
-                }
-                appendMessage('bot', result.text);
-                document.getElementById('calculator-panel').classList.remove('collapsed');
-                switchCalculatorTab('calc-judgments');
-                AHPUtils.showToast(`Exemplo carregado: ${template.title}`, 'success');
-            });
-            list.appendChild(btn);
-        });
-    }
 
     function registerKnowledgeSearch() {
         const input = document.getElementById('knowledge-search-input');
@@ -1218,34 +1123,7 @@
         container.appendChild(altContainer);
     }
 
-    // --- CARREGADOR DE EXEMPLOS E IMPORT/EXPORT ---
-
-    function loadCaseIntoCalculator(setup) {
-        calcSetup = {
-            criteria: [...setup.criteria],
-            alternatives: [...setup.alternatives],
-            participants: JSON.parse(JSON.stringify(setup.participants)),
-            aggregationMethod: setup.aggregationMethod || 'AIJ'
-        };
-
-        // Resetar julgamentos
-        calcJudgments = {};
-        calculationResults = null;
-
-        // Limpar aba de resultados na UI
-        document.getElementById('no-results-state').classList.remove('hidden');
-        document.getElementById('results-layout').classList.add('hidden');
-
-        // Atualizar aba 1
-        renderCriteriaTags();
-        renderAlternativesTags();
-        renderParticipantsList();
-        
-        const radio = document.querySelector(`input[name="aggregation-method"][value="${calcSetup.aggregationMethod}"]`);
-        if (radio) radio.checked = true;
-
-        saveCalculatorStateToStorage();
-    }
+    // --- IMPORT/EXPORT ---
 
     function sendResultsToChat() {
         if (!calculationResults) return;
@@ -1269,7 +1147,7 @@ Por favor, explique estes resultados de forma didática e acadêmica para o usu�
 4. o que significa o resultado na prática para a decisão,
 5. e, quando houver, mencione referências acadêmicas relevantes ao tema.
 `;
-                const isToggleActive = document.getElementById('gemini-toggle').checked;
+                const isToggleActive = isAIEnabled();
 
                 if (isToggleActive) {
                     const response = await fetch('/api/chat', {
@@ -1585,14 +1463,14 @@ Por favor, explique estes resultados de forma didática e acadêmica para o usu�
                     if (AHPChat.state.quiz.active) {
                         renderQuizSuggestions();
                     } else {
-                        renderSuggestions(['Começar Novo Quiz', 'Voltar ao Chat', 'Ver Calculadora']);
+                        renderSuggestions(['Começar Novo Quiz', 'Voltar ao Chat']);
                     }
                     return;
                 }
 
                 if (AHPChat.state.mode === 'presentation') {
                     // Processa no modo Treinar Apresentação
-                    const isIA = document.getElementById('gemini-toggle').checked;
+                    const isIA = isAIEnabled();
                     
                     replyText = await AHPChat.handlePresentationAnswer(userText, isIA);
                     hideTypingIndicator();
@@ -1618,17 +1496,18 @@ Por favor, explique estes resultados de forma didática e acadêmica para o usu�
                     switchPlatformMode('learn');
                     return;
                 }
+                // Calculator removed from UI — ignore requests to open it
                 if (userText === 'Ver Calculadora') {
                     hideTypingIndicator();
-                    document.getElementById('calculator-panel').classList.remove('collapsed');
-                    AHPUtils.updateIcons();
+                    AHPUtils.showToast('A calculadora foi removida. Use o chat para explorar casos.', 'info');
                     return;
                 }
 
                 // Roteia para backend ou Offline
-                const isIA = document.getElementById('gemini-toggle').checked;
+                const isIA = isAIEnabled();
 
                 const requestId = AHPChat.state.activeRequestToken + 1;
+                AHPChat.state.activeRequestToken = requestId;
                 AHPChat.state.isGenerating = true;
                 if (isIA) {
                     try {
@@ -1655,7 +1534,7 @@ Por favor, explique estes resultados de forma didática e acadêmica para o usu�
                         replyText = `⚠️ ${err.message}`;
                     }
                 } else {
-                    replyText = 'A IA está temporariamente indisponível. Ative o modo Gemini quando a conexão estiver disponível.';
+                    replyText = 'A IA está temporariamente indisponível. Ative o modo IA quando a conexão estiver disponível.';
                 }
                 if (AHPChat.state.activeRequestToken !== requestId) {
                     hideTypingIndicator();
@@ -1673,9 +1552,7 @@ Por favor, explique estes resultados de forma didática e acadêmica para o usu�
                 // Exibição clara de erro de IA com fallback educado
                 appendMessage('bot', `⚠️ **Falha na comunicação com a Inteligência Artificial:**\n\n${err.message}\n\n*Nota: O sistema reverteu automaticamente para o **Modo Offline**. Como posso ajudar você usando a base de conhecimento local?*`);
                 
-                // Desativa toggle temporariamente em caso de falha de chave incorreta/conexão
-                document.getElementById('gemini-toggle').checked = false;
-                AHPStorage.saveIAActive(false);
+                // Em caso de falha, apenas atualiza o status visual
                 updateAIServiceStatus();
             }
         }, 800);

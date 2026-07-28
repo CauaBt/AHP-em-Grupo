@@ -2,7 +2,7 @@
   "name": "ahp-em-grupo",
   "version": "1.0.0",
   "private": true,
-  "description": "Plataforma educativa de AHP em Grupo com backend para Google Gemini",
+  "description": "Plataforma educativa de AHP em Grupo com backend integrado à Groq API",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",

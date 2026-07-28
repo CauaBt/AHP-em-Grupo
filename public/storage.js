@@ -5,8 +5,6 @@
 (function() {
     const KEYS = {
         CHAT_HISTORY: 'ahp_chat_history',
-        CALCULATOR_STATE: 'ahp_calculator_state',
-        GEMINI_ACTIVE: 'ahp_gemini_active',
         PROJECTS: 'ahp_projects_list',
         ACTIVE_PROJECT_ID: 'ahp_active_project_id'
     };
@@ -36,13 +34,8 @@
         saveChatHistory: (history) => save(KEYS.CHAT_HISTORY, history),
         getChatHistory: () => get(KEYS.CHAT_HISTORY, []),
 
-        // Estado da Calculadora
-        saveCalculatorState: (state) => save(KEYS.CALCULATOR_STATE, state),
-        getCalculatorState: () => get(KEYS.CALCULATOR_STATE, null),
-
-        // Configurações do Gemini
-        saveIAActive: (isActive) => save(KEYS.GEMINI_ACTIVE, isActive),
-        getIAActive: () => get(KEYS.GEMINI_ACTIVE, false),
+        // Estado da Calculadora (removido)
+        // Configurações do provedor de IA (agora sempre ativo via backend)
 
         // Projetos / Cálculos Salvos
         saveProjects: (projects) => save(KEYS.PROJECTS, projects),

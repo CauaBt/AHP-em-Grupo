@@ -61,34 +61,10 @@
                     </ul>
                 </nav>
 
-                <!-- CONFIGURAÇÕES DE IA -->
+                <!-- IA sempre ativa no backend (controle removido do UI) -->
                 <section class="sidebar-section">
-                    <h3>Configurações de IA</h3>
-                    <div class="config-group">
-                        <label class="switch-container">
-                            <span>Usar Gemini</span>
-                            <input type="checkbox" id="gemini-toggle">
-                            <span class="switch-slider"></span>
-                        </label>
-                    </div>
-                    <div id="gemini-config-panel" class="config-panel">
-                        <div class="config-actions">
-                            <button type="button" class="btn primary-btn small-btn" id="btn-test-gemini">
-                                <i data-lucide="plug-zap"></i>
-                                <span>Testar IA</span>
-                            </button>
-                        </div>
-                        <div class="connection-status" id="gemini-connection-status">Aguardando configuração.</div>
-                        <p class="config-hint">A IA é atendida pelo backend do Render. Nenhuma chave é necessária no navegador.</p>
-                    </div>
-                </section>
-
-                <!-- EXEMPLOS PRONTOS -->
-                <section class="sidebar-section">
-                    <h3>Exemplos Prontos</h3>
-                    <div class="example-list" id="example-cases-list">
-                        <!-- Gerado dinamicamente -->
-                    </div>
+                    <h3>IA</h3>
+                    <div class="config-hint">A IA está sempre ativa no backend. Nenhuma chave é necessária no navegador.</div>
                 </section>
 
                 <!-- BUSCA RÁPIDA -->
@@ -147,14 +123,7 @@
                         <i data-lucide="square"></i>
                         <span>Cancelar IA</span>
                     </button>
-                    <button class="btn secondary-btn" id="btn-generate-example">
-                        <i data-lucide="sparkles"></i>
-                        <span>Gerar Exemplo</span>
-                    </button>
-                    <button class="btn primary-btn calc-toggle-btn" id="btn-toggle-calculator">
-                        <i data-lucide="calculator"></i>
-                        <span>Calculadora AHP</span>
-                    </button>
+                    <!-- Calculadora removida -->
                 </div>
             </header>
 
@@ -191,234 +160,7 @@
             </div>
         </main>
 
-        <!-- COLUNA DIREITA: CALCULADORA DE AHP (COLAPSÁVEL) -->
-        <aside class="calculator-panel collapsed" id="calculator-panel">
-            <header class="panel-header">
-                <div class="panel-title">
-                    <i data-lucide="calculator"></i>
-                    <span>Calculadora AHP em Grupo</span>
-                </div>
-                <button class="icon-btn close-panel-btn" id="btn-close-calculator" aria-label="Fechar Calculadora">
-                    <i data-lucide="chevron-right"></i>
-                </button>
-            </header>
-            
-            <div class="panel-tabs">
-                <button class="tab-btn active" data-tab="calc-setup">Estrutura</button>
-                <button class="tab-btn" data-tab="calc-judgments">Julgamentos</button>
-                <button class="tab-btn" data-tab="calc-results">Resultados</button>
-            </div>
-            
-            <div class="panel-scroll">
-                
-                <!-- ABA 1: CONFIGURAÇÃO / ESTRUTURA -->
-                <div class="tab-content" id="tab-calc-setup">
-                    <div class="calc-section">
-                        <h4>1. Critérios</h4>
-                        <p class="section-desc">Adicione os critérios de decisão (ex: Custo, Qualidade, Prazo).</p>
-                        <div class="tag-input-container">
-                            <input type="text" id="criteria-input" placeholder="Novo critério + Enter">
-                            <button type="button" class="icon-btn add-btn" id="btn-add-criterion"><i data-lucide="plus"></i></button>
-                        </div>
-                        <div class="tags-list" id="criteria-tags"></div>
-                    </div>
-
-                    <div class="calc-section">
-                        <h4>2. Alternativas</h4>
-                        <p class="section-desc">Adicione as opções para escolher (ex: Fornecedor A, B, C).</p>
-                        <div class="tag-input-container">
-                            <input type="text" id="alternatives-input" placeholder="Nova alternativa + Enter">
-                            <button type="button" class="icon-btn add-btn" id="btn-add-alternative"><i data-lucide="plus"></i></button>
-                        </div>
-                        <div class="tags-list" id="alternatives-tags"></div>
-                    </div>
-
-                    <div class="calc-section">
-                        <h4>3. Participantes (Decidores)</h4>
-                        <p class="section-desc">Defina os tomadores de decisão e seus respectivos pesos de importância.</p>
-                        <div class="participant-form">
-                            <input type="text" id="participant-name-input" placeholder="Nome do participante">
-                            <input type="number" id="participant-weight-input" placeholder="Peso (ex: 1)" value="1" min="0.1" step="0.1">
-                            <button type="button" class="icon-btn add-btn" id="btn-add-participant"><i data-lucide="plus"></i></button>
-                        </div>
-                        <div class="participants-list" id="participants-list-container">
-                            <!-- Gerado dinamicamente -->
-                        </div>
-                        <div class="participants-actions">
-                            <button type="button" class="text-btn" id="btn-equalize-weights">Igualar Pesos</button>
-                        </div>
-                    </div>
-
-                    <div class="calc-section">
-                        <h4>4. Método de Agregação de Grupo</h4>
-                        <div class="radio-group">
-                            <label class="radio-container">
-                                <input type="radio" name="aggregation-method" value="AIJ" checked>
-                                <span class="radio-checkmark"></span>
-                                <div>
-                                    <strong>AIJ (Agregação de Julgamentos)</strong>
-                                    <span class="radio-desc">Combina as matrizes de julgamento dos participantes usando média geométrica antes de calcular as prioridades.</span>
-                                </div>
-                            </label>
-                            <label class="radio-container">
-                                <input type="radio" name="aggregation-method" value="AIP">
-                                <span class="radio-checkmark"></span>
-                                <div>
-                                    <strong>AIP (Agregação de Prioridades)</strong>
-                                    <span class="radio-desc">Calcula as prioridades individuais de cada participante primeiro e depois tira a média ponderada delas.</span>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="panel-actions">
-                        <button type="button" class="btn primary-btn w-full" id="btn-setup-to-judgments">
-                            <span>Prosseguir para Julgamentos</span>
-                            <i data-lucide="arrow-right"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- ABA 2: MATRIZES DE JULGAMENTO -->
-                <div class="tab-content hidden" id="tab-calc-judgments">
-                    <div class="judgments-selector-row">
-                        <div>
-                            <label for="judge-select">Participante:</label>
-                            <select id="judge-select"></select>
-                        </div>
-                        <div>
-                            <label for="matrix-context-select">Comparar:</label>
-                            <select id="matrix-context-select">
-                                <option value="criteria">Critérios (Geral)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="matrix-card">
-                        <div class="matrix-card-header">
-                            <span id="matrix-title">Comparação de Critérios</span>
-                            <button type="button" class="text-btn" id="btn-fill-consistent" title="Preencher com valores de exemplo consistentes">Preenchimento Rápido</button>
-                        </div>
-                        
-                        <p class="matrix-instructions">
-                            Compare o elemento da <strong>linha</strong> em relação à <strong>coluna</strong>.
-                            Use a escala: 1 (Igual), 3 (Moderado), 5 (Forte), 7 (Muito Forte), 9 (Extremo). Valores recíprocos (1/3, 1/5...) são inseridos automaticamente.
-                        </p>
-
-                        <!-- Tabela da Matriz de Decisão -->
-                        <div class="table-wrapper">
-                            <table class="decision-matrix" id="comparison-matrix-table">
-                                <!-- Gerada dinamicamente -->
-                            </table>
-                        </div>
-
-                        <!-- Feedback de Consistência Individual em Tempo Real -->
-                        <div class="matrix-feedback" id="matrix-consistency-feedback">
-                            <!-- Inconsistência ou sucesso -->
-                        </div>
-                    </div>
-
-                    <div class="panel-actions-double">
-                        <button type="button" class="btn secondary-btn" id="btn-judgments-back-setup">
-                            <i data-lucide="arrow-left"></i>
-                            <span>Voltar</span>
-                        </button>
-                        <button type="button" class="btn primary-btn" id="btn-run-calculation">
-                            <i data-lucide="play"></i>
-                            <span>Calcular AHP</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- ABA 3: RESULTADOS E RELATÓRIO -->
-                <div class="tab-content hidden" id="tab-calc-results">
-                    <!-- Mensagem de cálculo pendente -->
-                    <div class="no-results-state" id="no-results-state">
-                        <i data-lucide="alert-circle"></i>
-                        <p>Nenhum cálculo efetuado ainda. Complete os julgamentos e clique em calcular.</p>
-                    </div>
-
-                    <div class="results-layout hidden" id="results-layout">
-                        <!-- 1. RESUMO GERAL -->
-                        <div class="results-card summary-card">
-                            <h4>Ranking das Alternativas</h4>
-                            <div class="ranking-list" id="ranking-list-container">
-                                <!-- Rankings -->
-                            </div>
-                        </div>
-
-                        <!-- 2. GRÁFICO DE BARRAS (CHART.JS) -->
-                        <div class="results-card">
-                            <h4>Gráfico de Prioridades Finais</h4>
-                            <div class="chart-container-wrapper">
-                                <canvas id="priorities-chart"></canvas>
-                            </div>
-                        </div>
-
-                        <!-- 3. DETALHAMENTO DOS CRITÉRIOS -->
-                        <div class="results-card">
-                            <h4>Pesos dos Critérios</h4>
-                            <div class="chart-container-wrapper">
-                                <canvas id="criteria-chart"></canvas>
-                            </div>
-                        </div>
-
-                        <!-- 4. TABELA COMPLETA DE PRIORIDADES (LOCAIS E GLOBAIS) -->
-                        <div class="results-card">
-                            <h4>Tabela de Prioridades Globais</h4>
-                            <div class="table-wrapper">
-                                <table class="results-table" id="global-priorities-table">
-                                    <!-- Dinâmico -->
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- 5. ANÁLISE DE CONSISTÊNCIA DE GRUPO -->
-                        <div class="results-card">
-                            <h4>Consistência e Diagnósticos</h4>
-                            <div class="consistency-status-box" id="results-consistency-box">
-                                <!-- Status de CR -->
-                            </div>
-                            <div class="consistency-details" id="results-consistency-details">
-                                <!-- Detalhes por participante -->
-                            </div>
-                        </div>
-
-                        <!-- 6. DIAGRAMA DA HIERARQUIA -->
-                        <div class="results-card">
-                            <h4>Diagrama da Hierarquia</h4>
-                            <div class="hierarchy-tree" id="hierarchy-tree-container">
-                                <!-- Árvore de Critérios / Alternativas -->
-                            </div>
-                        </div>
-
-                        <!-- EXPORTAÇÃO E IMPORTAÇÃO -->
-                        <div class="export-actions">
-                            <button type="button" class="btn action-btn text-btn" id="btn-export-chat" title="Explicar Resultado no Chat">
-                                <i data-lucide="message-square"></i>
-                                Explicar Resultado
-                            </button>
-                            <button type="button" class="btn action-btn text-btn" id="btn-export-markdown" title="Exportar Markdown">
-                                <i data-lucide="file-text"></i>
-                                Baixar MD
-                            </button>
-                            <button type="button" class="btn action-btn text-btn" id="btn-export-json" title="Exportar JSON do Projeto">
-                                <i data-lucide="download"></i>
-                                Exportar JSON
-                            </button>
-                        </div>
-                        <div class="import-row">
-                            <label for="import-json-file" class="btn text-btn import-label">
-                                <i data-lucide="upload"></i>
-                                Importar Projeto JSON
-                            </label>
-                            <input type="file" id="import-json-file" accept=".json" class="hidden">
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </aside>
+        <!-- Calculadora removida do layout -->
 
     </div>
 
@@ -444,7 +186,7 @@
     <script src="markdown.js"></script>
     <script src="knowledge-base.js"></script>
     <script src="references.js"></script>
-    <script src="ahp-calculator.js"></script>
+    <!-- Calculadora removida -->
     <script src="chat.js"></script>
     <script src="app.js"></script>
 </body>
