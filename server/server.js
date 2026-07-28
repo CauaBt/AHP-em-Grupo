@@ -13,6 +13,8 @@ const MAX_PORT_TRIES = 10;
 const APP_VERSION = '1.0.0';
 const startTime = Date.now();
 
+app.set('trust proxy', 1);
+
 app.disable('x-powered-by');
 app.use(helmet({
   contentSecurityPolicy: {
