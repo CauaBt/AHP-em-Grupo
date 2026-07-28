@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHP em Grupo - Plataforma Educacional & Chatbot</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        
+        <!-- COLUNA ESQUERDA: SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i data-lucide="brain-circuit" class="logo-icon"></i>
+                    <span>AHP Grupo</span>
+                </div>
+                <button class="icon-btn close-sidebar-btn" id="mobile-sidebar-close" aria-label="Fechar Menu">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-scroll">
+                <!-- MODOS DE USO -->
+                <nav class="nav-section">
+                    <h3>Modos de Aprendizado</h3>
+                    <ul class="nav-links">
+                        <li>
+                            <button class="nav-link active" data-mode="learn">
+                                <i data-lucide="book-open"></i>
+                                <span>Aprender & Chat</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="nav-link" data-mode="quiz">
+                                <i data-lucide="help-circle"></i>
+                                <span>Quiz Interativo</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="nav-link" data-mode="flashcards">
+                                <i data-lucide="layers"></i>
+                                <span>Flashcards</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="nav-link" data-mode="presentation">
+                                <i data-lucide="graduation-cap"></i>
+                                <span>Treinar Apresentação</span>
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- CONFIGURAÇÕES DE IA -->
+                <section class="sidebar-section">
+                    <h3>Configurações de IA</h3>
+                    <div class="config-group">
+                        <label class="switch-container">
+                            <span>Usar Gemini</span>
+                            <input type="checkbox" id="gemini-toggle">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                    <div id="gemini-config-panel" class="config-panel">
+                        <div class="config-actions">
+                            <button type="button" class="btn primary-btn small-btn" id="btn-test-gemini">
+                                <i data-lucide="plug-zap"></i>
+                                <span>Testar IA</span>
+                            </button>
+                        </div>
+                        <div class="connection-status" id="gemini-connection-status">Aguardando configuração.</div>
+                        <p class="config-hint">A IA é atendida pelo backend do Render. Nenhuma chave é necessária no navegador.</p>
+                    </div>
+                </section>
+
+                <!-- EXEMPLOS PRONTOS -->
+                <section class="sidebar-section">
+                    <h3>Exemplos Prontos</h3>
+                    <div class="example-list" id="example-cases-list">
+                        <!-- Gerado dinamicamente -->
+                    </div>
+                </section>
+
+                <!-- BUSCA RÁPIDA -->
+                <section class="sidebar-section">
+                    <h3>Busca Rápida</h3>
+                    <div class="search-input-wrapper">
+                        <i data-lucide="search" class="input-icon"></i>
+                        <input type="text" id="knowledge-search-input" placeholder="Buscar tópicos, flashcards, FAQ...">
+                    </div>
+                    <div class="search-results" id="knowledge-search-results">
+                        <span class="config-hint">Busque por AHP, AIJ, CR, flashcards ou perguntas frequentes.</span>
+                    </div>
+                </section>
+
+                <!-- TÓPICOS RÁPIDOS & FAQ -->
+                <section class="sidebar-section">
+                    <h3>Tópicos Rápidos</h3>
+                    <div class="quick-topics" id="quick-topics-list">
+                        <!-- Gerado dinamicamente -->
+                    </div>
+                </section>
+                
+                <!-- HISTÓRICO DE CONVERSAS -->
+                <section class="sidebar-section history-section">
+                    <div class="section-header-row">
+                        <h3>Histórico</h3>
+                        <button class="text-btn clear-history-btn" id="clear-chat-history">Limpar</button>
+                    </div>
+                    <div class="history-list" id="chat-history-list">
+                        <!-- Gerado dinamicamente -->
+                    </div>
+                </section>
+            </div>
+            
+            <div class="sidebar-footer">
+                <span class="version-tag">AHP v1.0.0</span>
+            </div>
+        </aside>
+
+        <!-- COLUNA CENTRAL: CHAT PRINCIPAL -->
+        <main class="main-chat">
+            <header class="chat-header">
+                <button class="icon-btn menu-toggle-btn" id="mobile-menu-toggle" aria-label="Abrir Menu">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="chat-title-container">
+                    <h2 id="chat-mode-title">Aprender & Chat</h2>
+                    <span id="ai-status-badge" class="badge badge-offline">Offline</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn secondary-btn" id="btn-new-conversation" title="Iniciar uma nova conversa">
+                        <i data-lucide="refresh-cw"></i>
+                        <span>Nova Conversa</span>
+                    </button>
+                    <button class="btn secondary-btn" id="btn-cancel-response" title="Cancelar resposta em andamento">
+                        <i data-lucide="square"></i>
+                        <span>Cancelar IA</span>
+                    </button>
+                    <button class="btn secondary-btn" id="btn-generate-example">
+                        <i data-lucide="sparkles"></i>
+                        <span>Gerar Exemplo</span>
+                    </button>
+                    <button class="btn primary-btn calc-toggle-btn" id="btn-toggle-calculator">
+                        <i data-lucide="calculator"></i>
+                        <span>Calculadora AHP</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="chat-container">
+                <!-- CONVERSATION MESSAGES -->
+                <div class="chat-messages" id="chat-messages-container">
+                    <!-- Mensagem Inicial do Assistente -->
+                </div>
+                
+                <!-- TYPING INDICATOR -->
+                <div class="typing-indicator-container hidden" id="typing-indicator">
+                    <div class="typing-bubble">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span class="typing-text">AHP Bot está formulando resposta...</span>
+                </div>
+
+                <!-- SUGGESTIONS & PROMPTS -->
+                <div class="suggestions-container" id="chat-suggestions-container">
+                    <!-- Gerado dinamicamente com base no modo ativo -->
+                </div>
+
+                <!-- CHAT INPUT AREA -->
+                <div class="chat-input-area">
+                    <form id="chat-form" class="chat-form">
+                        <textarea id="chat-input" placeholder="Pergunte sobre AHP em Grupo, AIJ vs AIP, Consistência..." rows="1"></textarea>
+                        <button type="submit" class="send-btn" id="btn-send-message" aria-label="Enviar Mensagem">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- COLUNA DIREITA: CALCULADORA DE AHP (COLAPSÁVEL) -->
+        <aside class="calculator-panel collapsed" id="calculator-panel">
+            <header class="panel-header">
+                <div class="panel-title">
+                    <i data-lucide="calculator"></i>
+                    <span>Calculadora AHP em Grupo</span>
+                </div>
+                <button class="icon-btn close-panel-btn" id="btn-close-calculator" aria-label="Fechar Calculadora">
+                    <i data-lucide="chevron-right"></i>
+                </button>
+            </header>
+            
+            <div class="panel-tabs">
+                <button class="tab-btn active" data-tab="calc-setup">Estrutura</button>
+                <button class="tab-btn" data-tab="calc-judgments">Julgamentos</button>
+                <button class="tab-btn" data-tab="calc-results">Resultados</button>
+            </div>
+            
+            <div class="panel-scroll">
+                
+                <!-- ABA 1: CONFIGURAÇÃO / ESTRUTURA -->
+                <div class="tab-content" id="tab-calc-setup">
+                    <div class="calc-section">
+                        <h4>1. Critérios</h4>
+                        <p class="section-desc">Adicione os critérios de decisão (ex: Custo, Qualidade, Prazo).</p>
+                        <div class="tag-input-container">
+                            <input type="text" id="criteria-input" placeholder="Novo critério + Enter">
+                            <button type="button" class="icon-btn add-btn" id="btn-add-criterion"><i data-lucide="plus"></i></button>
+                        </div>
+                        <div class="tags-list" id="criteria-tags"></div>
+                    </div>
+
+                    <div class="calc-section">
+                        <h4>2. Alternativas</h4>
+                        <p class="section-desc">Adicione as opções para escolher (ex: Fornecedor A, B, C).</p>
+                        <div class="tag-input-container">
+                            <input type="text" id="alternatives-input" placeholder="Nova alternativa + Enter">
+                            <button type="button" class="icon-btn add-btn" id="btn-add-alternative"><i data-lucide="plus"></i></button>
+                        </div>
+                        <div class="tags-list" id="alternatives-tags"></div>
+                    </div>
+
+                    <div class="calc-section">
+                        <h4>3. Participantes (Decidores)</h4>
+                        <p class="section-desc">Defina os tomadores de decisão e seus respectivos pesos de importância.</p>
+                        <div class="participant-form">
+                            <input type="text" id="participant-name-input" placeholder="Nome do participante">
+                            <input type="number" id="participant-weight-input" placeholder="Peso (ex: 1)" value="1" min="0.1" step="0.1">
+                            <button type="button" class="icon-btn add-btn" id="btn-add-participant"><i data-lucide="plus"></i></button>
+                        </div>
+                        <div class="participants-list" id="participants-list-container">
+                            <!-- Gerado dinamicamente -->
+                        </div>
+                        <div class="participants-actions">
+                            <button type="button" class="text-btn" id="btn-equalize-weights">Igualar Pesos</button>
+                        </div>
+                    </div>
+
+                    <div class="calc-section">
+                        <h4>4. Método de Agregação de Grupo</h4>
+                        <div class="radio-group">
+                            <label class="radio-container">
+                                <input type="radio" name="aggregation-method" value="AIJ" checked>
+                                <span class="radio-checkmark"></span>
+                                <div>
+                                    <strong>AIJ (Agregação de Julgamentos)</strong>
+                                    <span class="radio-desc">Combina as matrizes de julgamento dos participantes usando média geométrica antes de calcular as prioridades.</span>
+                                </div>
+                            </label>
+                            <label class="radio-container">
+                                <input type="radio" name="aggregation-method" value="AIP">
+                                <span class="radio-checkmark"></span>
+                                <div>
+                                    <strong>AIP (Agregação de Prioridades)</strong>
+                                    <span class="radio-desc">Calcula as prioridades individuais de cada participante primeiro e depois tira a média ponderada delas.</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="panel-actions">
+                        <button type="button" class="btn primary-btn w-full" id="btn-setup-to-judgments">
+                            <span>Prosseguir para Julgamentos</span>
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ABA 2: MATRIZES DE JULGAMENTO -->
+                <div class="tab-content hidden" id="tab-calc-judgments">
+                    <div class="judgments-selector-row">
+                        <div>
+                            <label for="judge-select">Participante:</label>
+                            <select id="judge-select"></select>
+                        </div>
+                        <div>
+                            <label for="matrix-context-select">Comparar:</label>
+                            <select id="matrix-context-select">
+                                <option value="criteria">Critérios (Geral)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="matrix-card">
+                        <div class="matrix-card-header">
+                            <span id="matrix-title">Comparação de Critérios</span>
+                            <button type="button" class="text-btn" id="btn-fill-consistent" title="Preencher com valores de exemplo consistentes">Preenchimento Rápido</button>
+                        </div>
+                        
+                        <p class="matrix-instructions">
+                            Compare o elemento da <strong>linha</strong> em relação à <strong>coluna</strong>.
+                            Use a escala: 1 (Igual), 3 (Moderado), 5 (Forte), 7 (Muito Forte), 9 (Extremo). Valores recíprocos (1/3, 1/5...) são inseridos automaticamente.
+                        </p>
+
+                        <!-- Tabela da Matriz de Decisão -->
+                        <div class="table-wrapper">
+                            <table class="decision-matrix" id="comparison-matrix-table">
+                                <!-- Gerada dinamicamente -->
+                            </table>
+                        </div>
+
+                        <!-- Feedback de Consistência Individual em Tempo Real -->
+                        <div class="matrix-feedback" id="matrix-consistency-feedback">
+                            <!-- Inconsistência ou sucesso -->
+                        </div>
+                    </div>
+
+                    <div class="panel-actions-double">
+                        <button type="button" class="btn secondary-btn" id="btn-judgments-back-setup">
+                            <i data-lucide="arrow-left"></i>
+                            <span>Voltar</span>
+                        </button>
+                        <button type="button" class="btn primary-btn" id="btn-run-calculation">
+                            <i data-lucide="play"></i>
+                            <span>Calcular AHP</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ABA 3: RESULTADOS E RELATÓRIO -->
+                <div class="tab-content hidden" id="tab-calc-results">
+                    <!-- Mensagem de cálculo pendente -->
+                    <div class="no-results-state" id="no-results-state">
+                        <i data-lucide="alert-circle"></i>
+                        <p>Nenhum cálculo efetuado ainda. Complete os julgamentos e clique em calcular.</p>
+                    </div>
+
+                    <div class="results-layout hidden" id="results-layout">
+                        <!-- 1. RESUMO GERAL -->
+                        <div class="results-card summary-card">
+                            <h4>Ranking das Alternativas</h4>
+                            <div class="ranking-list" id="ranking-list-container">
+                                <!-- Rankings -->
+                            </div>
+                        </div>
+
+                        <!-- 2. GRÁFICO DE BARRAS (CHART.JS) -->
+                        <div class="results-card">
+                            <h4>Gráfico de Prioridades Finais</h4>
+                            <div class="chart-container-wrapper">
+                                <canvas id="priorities-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 3. DETALHAMENTO DOS CRITÉRIOS -->
+                        <div class="results-card">
+                            <h4>Pesos dos Critérios</h4>
+                            <div class="chart-container-wrapper">
+                                <canvas id="criteria-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 4. TABELA COMPLETA DE PRIORIDADES (LOCAIS E GLOBAIS) -->
+                        <div class="results-card">
+                            <h4>Tabela de Prioridades Globais</h4>
+                            <div class="table-wrapper">
+                                <table class="results-table" id="global-priorities-table">
+                                    <!-- Dinâmico -->
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 5. ANÁLISE DE CONSISTÊNCIA DE GRUPO -->
+                        <div class="results-card">
+                            <h4>Consistência e Diagnósticos</h4>
+                            <div class="consistency-status-box" id="results-consistency-box">
+                                <!-- Status de CR -->
+                            </div>
+                            <div class="consistency-details" id="results-consistency-details">
+                                <!-- Detalhes por participante -->
+                            </div>
+                        </div>
+
+                        <!-- 6. DIAGRAMA DA HIERARQUIA -->
+                        <div class="results-card">
+                            <h4>Diagrama da Hierarquia</h4>
+                            <div class="hierarchy-tree" id="hierarchy-tree-container">
+                                <!-- Árvore de Critérios / Alternativas -->
+                            </div>
+                        </div>
+
+                        <!-- EXPORTAÇÃO E IMPORTAÇÃO -->
+                        <div class="export-actions">
+                            <button type="button" class="btn action-btn text-btn" id="btn-export-chat" title="Explicar Resultado no Chat">
+                                <i data-lucide="message-square"></i>
+                                Explicar Resultado
+                            </button>
+                            <button type="button" class="btn action-btn text-btn" id="btn-export-markdown" title="Exportar Markdown">
+                                <i data-lucide="file-text"></i>
+                                Baixar MD
+                            </button>
+                            <button type="button" class="btn action-btn text-btn" id="btn-export-json" title="Exportar JSON do Projeto">
+                                <i data-lucide="download"></i>
+                                Exportar JSON
+                            </button>
+                        </div>
+                        <div class="import-row">
+                            <label for="import-json-file" class="btn text-btn import-label">
+                                <i data-lucide="upload"></i>
+                                Importar Projeto JSON
+                            </label>
+                            <input type="file" id="import-json-file" accept=".json" class="hidden">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- DIALOG BOX / MODAL DE CONFIRMAÇÃO -->
+    <div class="dialog-overlay hidden" id="dialog-overlay">
+        <div class="dialog-box">
+            <h4 id="dialog-title">Confirmar Ação</h4>
+            <p id="dialog-message">Deseja realmente prosseguir?</p>
+            <div class="dialog-actions">
+                <button type="button" class="btn secondary-btn" id="btn-dialog-cancel">Cancelar</button>
+                <button type="button" class="btn danger-btn" id="btn-dialog-confirm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOAD THE SCRIPTS IN SECUENTIAL ORDER -->
+    <script src="theme.js"></script>
+    <script src="storage.js"></script>
+    <script src="utils.js"></script>
+    <script src="markdown.js"></script>
+    <script src="knowledge-base.js"></script>
+    <script src="references.js"></script>
+    <script src="ahp-calculator.js"></script>
+    <script src="chat.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
